@@ -8,6 +8,7 @@
   - cycle detection
   - connection modification
   - merging
+- **Complexity (important):** in linked list, the time complexity is mostly **O(n)** and the space complexity is mostly **O(1)**, unless you create a hash map (for example, deep copy).
 - **Usual base case:**
   ```python
   if not head or not head.next:
@@ -149,3 +150,132 @@ def mergeTwoLists(list1, list2):
 - `curr` is the tail of the merged list. Each round, attach the smaller node to `curr.next`, then move `curr`.
 - When one list runs out, attach the rest of the other list in one step.
 - Return `dummy.next`.
+
+---
+---
+
+# Quick Glance Codes
+
+*(Not part of the revision notes above. Just the code, for a quick look.)*
+
+## Copy List with Random Pointer
+
+```python
+class Solution:
+
+    def copyRandomList(self, head: "Optional[Node]") -> "Optional[Node]":
+        # Mapping old_node -> copy_node, including None -> None for boundary handling
+        oldToCopy = {None: None}
+
+        # Pass 1: Instantiate all cloned nodes without wiring pointers
+        cur = head
+        while cur:
+            copy = Node(cur.val)
+            oldToCopy[cur] = copy
+            cur = cur.next
+
+        # Pass 2: Connect next and random pointers using the hash map
+        cur = head
+        while cur:
+            copy = oldToCopy[cur]
+            copy.next = oldToCopy[cur.next]
+            copy.random = oldToCopy[cur.random]
+            cur = cur.next
+
+        return oldToCopy[head]
+```
+
+## LRU Cache
+
+```python
+class Node:
+
+    def __init__(self, key: int = 0, value: int = 0):
+        self.key = key
+        self.value = value
+        self.prev = None
+        self.next = None
+
+
+class LRUCache:
+
+    def __init__(self, capacity: int):
+        self.capacity = capacity
+        self.cache = {}  # key -> Node
+
+        # Dummy head and tail nodes
+        self.head = Node()
+        self.tail = Node()
+        self.head.next = self.tail
+        self.tail.prev = self.head
+
+    def _remove(self, node: Node) -> None:
+        """Remove an existing node from the doubly linked list."""
+        prev_node = node.prev
+        next_node = node.next
+        prev_node.next = next_node
+        next_node.prev = prev_node
+
+    def _add_to_tail(self, node: Node) -> None:
+        """Add a node right before the dummy tail (Most Recently Used position)."""
+        prev_node = self.tail.prev
+        prev_node.next = node
+        node.prev = prev_node
+        node.next = self.tail
+        self.tail.prev = node
+
+    def get(self, key: int) -> int:
+        if key not in self.cache:
+            return -1
+        node = self.cache[key]
+        # Move node to the tail (MRU)
+        self._remove(node)
+        self._add_to_tail(node)
+        return node.value
+
+    def put(self, key: int, value: int) -> None:
+        if key in self.cache:
+            # Remove existing node from DLL
+            self._remove(self.cache[key])
+
+        new_node = Node(key, value)
+        self.cache[key] = new_node
+        self._add_to_tail(new_node)
+
+        if len(self.cache) > self.capacity:
+            # Evict least recently used node (node right after dummy head)
+            lru_node = self.head.next
+            self._remove(lru_node)
+            del self.cache[lru_node.key]
+
+
+if __name__ == "__main__":
+    # LeetCode example
+    lru = LRUCache(2)
+    lru.put(1, 1)
+    lru.put(2, 2)
+    assert lru.get(1) == 1
+    lru.put(3, 3)  # evicts key 2
+    assert lru.get(2) == -1
+    lru.put(4, 4)  # evicts key 1
+    assert lru.get(1) == -1
+    assert lru.get(3) == 3
+    assert lru.get(4) == 4
+
+    # Capacity 1
+    one = LRUCache(1)
+    one.put(1, 10)
+    one.put(2, 20)
+    assert one.get(1) == -1
+    assert one.get(2) == 20
+
+    # Updating an existing key refreshes it and replaces the value
+    upd = LRUCache(2)
+    upd.put(1, 1)
+    upd.put(2, 2)
+    upd.put(1, 100)  # key 1 is now the newest
+    upd.put(3, 3)  # evicts key 2, not key 1
+    assert upd.get(2) == -1
+    assert upd.get(1) == 100
+    print("All tests passed")
+```
