@@ -84,7 +84,7 @@ list. **Stretch** — a second/harder rep of a mechanic a Core problem already t
 | 15 | Remove Duplicates from Sorted List II | LC150 | 82 | Medium | Core | ☑ | [15-remove-duplicates-from-sorted-list-ii.md](03-merge-split-and-dummy-node/15-remove-duplicates-from-sorted-list-ii.md) |
 | 16 | Merge k Sorted Lists | NC150 | 23 | Hard | Core | ☑ | [16-merge-k-sorted-lists.md](03-merge-split-and-dummy-node/16-merge-k-sorted-lists.md) |
 | 17 | Partition List | LC150 | 86 | Medium | Stretch | ☑ | [17-partition-list.md](03-merge-split-and-dummy-node/17-partition-list.md) |
-| 18 | Sort List | LC150 | 148 | Medium | Stretch | ☐ | TBD |
+| 18 | Sort List | LC150 | 148 | Medium | Stretch | ☑ | [18-sort-list.md](03-merge-split-and-dummy-node/18-sort-list.md) |
 
 > **Why these are Core:** #13 is the dummy + tail template; #14 adds a carry; #15 shows why a dummy is needed
 > (the head itself may be removed); #16 is the same merge idea at scale with a heap or divide and conquer.
